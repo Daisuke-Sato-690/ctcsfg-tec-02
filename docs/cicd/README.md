@@ -2,6 +2,36 @@
 
 GitHub ActionsとOIDCを使用し、`main`へのpushをトリガーにPythonコンテナをECRへpushし、ECSサービスへデプロイします。
 
+## ブランチ運用
+
+`dev`ブランチから`feature/***`ブランチを切って作業し、`dev`へマージします。`dev`から`main`へマージした時点でデプロイが実行されます。
+
+```mermaid
+gitGraph
+    commit id: "init"
+    branch dev
+    checkout dev
+    commit
+    branch feature/xxx
+    checkout feature/xxx
+    commit id: "作業"
+    commit id: "作業 "
+    checkout dev
+    merge feature/xxx id: "PR: feature → dev" tag: "pr-check"
+    checkout main
+    merge dev id: "PR: dev → main" tag: "deploy"
+```
+
+```mermaid
+flowchart LR
+    A["devから<br>feature/***を作成"] --> B["feature/***で作業・push"]
+    B --> C["PR: feature/*** → dev<br>(pr-check.yaml)"]
+    C --> D["devへマージ"]
+    D --> E["PR: dev → main<br>(pr-check.yaml)"]
+    E --> F["mainへマージ"]
+    F --> G["deploy.yaml<br>デプロイ実行"]
+```
+
 ## Workflows
 
 ### pr-check.yaml
