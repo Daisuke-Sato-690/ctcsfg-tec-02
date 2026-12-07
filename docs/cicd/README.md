@@ -36,13 +36,13 @@ flowchart LR
 
 ### pr-check.yaml
 
-Pull Request時にユニットテストとPR本文の必須項目を検証します。
+Pull Request時に`tests/`のユニットテスト（`PYTHONPATH=src`）とPR本文の必須項目を検証します。
 
 ### deploy.yaml
 
 `main`へのpushまたは手動実行で以下を実行します。
 
-1. ユニットテストを実行
+1. `tests/`のユニットテストを実行（失敗時はイメージをpushしない）
 2. コミットSHAをタグにしてDockerイメージをビルドし、ECRへpush
 3. ECSタスク定義のイメージを置換して新リビジョンを登録
 4. ECSサービスを更新し、安定するまで待機
@@ -78,4 +78,4 @@ repo:Daisuke-Sato-690/ctcsfg-tec-02:ref:refs/heads/main
 - CloudWatchロググループ`/ecs/my-app`を作成
 - ALBターゲットグループのヘルスチェックパスを`/health`、ターゲットタイプを`ip`に設定
 
-初回タスク定義のコンテナ名は`app`、コンテナポートは`8000`にします。デプロイ時は`ECS_TASK_DEFINITION_FAMILY`で指定した現在のタスク定義を取得し、イメージだけコミットSHAのタグへ置換します。
+初回タスク定義のテンプレートは`infra/task-definition.json`です。コンテナ名は`app`、コンテナポートは`8000`にします。デプロイ時は`ECS_TASK_DEFINITION_FAMILY`で指定した現在のタスク定義を取得し、イメージだけコミットSHAのタグへ置換します。
